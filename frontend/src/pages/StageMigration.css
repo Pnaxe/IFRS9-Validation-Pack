@@ -1,0 +1,181 @@
+/* Stage Migration – pixel-perfect to ECL Movement Bridge */
+
+.stage-migration-page.reports-container {
+  padding: 0;
+  background: var(--main-bg);
+  min-height: 100%;
+}
+
+.stage-migration-page .report-header {
+  flex-shrink: 0;
+}
+
+.stage-migration-page .filters-container {
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+.stage-migration-page .report-filters {
+  border-radius: 0;
+}
+
+/* Run controls in header – match ECL Movement Bridge */
+.stage-migration-run-controls .filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Execute button in header */
+.stage-migration-execute-btn {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.stage-migration-execute-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Applied params bar – match ECL Movement Bridge filters */
+.stage-migration-applied-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-family: 'Nunito', sans-serif;
+}
+
+.stage-migration-param {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stage-migration-param strong {
+  color: var(--text-primary);
+}
+
+/* Content area – scrollable cards */
+.stage-migration-page .stage-migration-content {
+  padding: 16px 0 20px 0;
+  gap: 0;
+}
+
+/* Table card */
+.stage-migration-table-card {
+  background: white;
+  border-radius: 0;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.stage-migration-table-card .card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stage-migration-table-card .card-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.stage-migration-table-card .table-wrap {
+  overflow-x: auto;
+}
+
+/* Segment header colors – match ECL Movement Bridge / Results */
+.stage-migration-page .ecl-results-header-blue {
+  background: rgba(37, 99, 235, 0.15);
+  border-bottom-color: #93c5fd;
+}
+
+.stage-migration-page .ecl-results-header-blue h2 {
+  color: #1e40af;
+}
+
+.stage-migration-page .ecl-results-header-green {
+  background: rgba(34, 197, 94, 0.15);
+  border-bottom-color: #86efac;
+}
+
+.stage-migration-page .ecl-results-header-green h2 {
+  color: #15803d;
+}
+
+.stage-migration-page .ecl-results-header-purple {
+  background: rgba(139, 92, 246, 0.15);
+  border-bottom-color: #c4b5fd;
+}
+
+.stage-migration-page .ecl-results-header-purple h2 {
+  color: #7c3aed;
+}
+
+/* Skeleton loading – match ECL Movement Results */
+.stage-migration-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 0 20px 0;
+}
+
+.stage-migration-skeleton .ecl-skeleton-card .skeleton {
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--border-color) 0%,
+    rgba(148, 163, 184, 0.45) 50%,
+    var(--border-color) 100%
+  );
+  background-size: 200% 100%;
+  animation: stage-migration-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.stage-migration-skeleton .skeleton-cell,
+.stage-migration-skeleton .skeleton-title {
+  height: 14px;
+  display: inline-block;
+}
+
+@keyframes stage-migration-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Red flag icon in summary table */
+.stage-migration-red-flag-icon {
+  width: 20px;
+  height: 20px;
+  color: #dc2626;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* High-count exception row highlight */
+.stage-migration-page .ecl-table tbody tr.stage-migration-red-row {
+  background: #fef2f2;
+}
+
+/* Loading state */
+.stage-migration-state {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-family: 'Nunito', sans-serif;
+  margin-bottom: 16px;
+}

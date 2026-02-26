@@ -1,0 +1,5 @@
+account_number,event_type,event_date,amount,description
+ACC001,DEFAULT,2025-03-15,12500.00,Default after 90 DPD
+ACC002,WRITEOFF,2025-04-20,8750.50,Written off
+ACC003,DEFAULT,2025-05-10,5000.00,
+ACC004,RECOVERY,2025-06-01,1500.00,Partial recovery

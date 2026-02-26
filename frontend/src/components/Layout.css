@@ -1,0 +1,65 @@
+/* CSS Variables */
+:root {
+  --sidebar-bg: #1e3a5f;
+  --sidebar-hover: #2a4a6f;
+  --sidebar-active: #2563eb;
+  --main-bg: #e5e7eb;
+  --card-bg: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-light: #94a3b8;
+  --border-color: #e2e8f0;
+  --primary-blue: #2563eb;
+}
+
+/* Dashboard Container */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: var(--main-bg);
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  margin-left: 250px; /* Desktop: offset by sidebar */
+  padding: 0;
+  background: var(--main-bg);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s ease;
+}
+
+@media (max-width: 1023px) {
+  .main-content {
+    margin-left: 0;
+  }
+}
+
+/* Scrollable Content Area */
+.main-content-scrollable {
+  flex: 1;
+  overflow-y: auto;
+  padding: 80px 20px 20px 20px; /* Top padding accounts for nav bar (60px) + spacing (20px) */
+  background: var(--main-bg);
+}
+
+/* Scrollbar Styling */
+.main-content-scrollable::-webkit-scrollbar {
+  width: 8px;
+}
+
+.main-content-scrollable::-webkit-scrollbar-track {
+  background: var(--main-bg);
+}
+
+.main-content-scrollable::-webkit-scrollbar-thumb {
+  background: var(--text-light);
+  border-radius: 4px;
+}
+
+.main-content-scrollable::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}

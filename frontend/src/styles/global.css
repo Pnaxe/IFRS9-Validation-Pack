@@ -1,0 +1,56 @@
+/* Global Styles for IFRS9 Validation Pack */
+
+/* Ensure all tables use consistent styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+}
+
+thead {
+  background: var(--main-bg);
+}
+
+thead th {
+  padding: 12px 24px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.2s;
+}
+
+tbody tr:hover {
+  background: var(--main-bg);
+}
+
+tbody td {
+  padding: 12px 24px;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+/* Ensure consistent spacing */
+.page-container {
+  max-width: 100%;
+}
+
+.page-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+}

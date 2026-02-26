@@ -1,0 +1,217 @@
+/* Upload Page - Aligned with Data Management (20px horizontal, same fonts) */
+
+.upload-page.reports-container {
+  padding: 0;
+  background: var(--main-bg);
+  min-height: 100%;
+}
+
+/* Header: match Data Management position (title and button aligned) */
+.upload-page .report-header {
+  background: var(--main-bg);
+  padding: 4px 20px 10px 0;
+  margin-bottom: 8px;
+}
+
+.upload-page .report-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.upload-page .report-subtitle {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Main content grid: full width, aligned with page title (left) and back button (right) */
+.upload-events-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 0 20px 20px 0;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  .upload-events-grid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .upload-events-grid {
+    padding: 0 20px 20px 0;
+  }
+}
+
+.upload-left-column,
+.upload-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Card styling (shared with DataManagement - ensure consistency) */
+.upload-page .info-card {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.upload-page .info-card-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.upload-page .info-card-header-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-page .info-card-header-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.upload-page .info-card-header h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.upload-page .info-card-body {
+  padding: 20px;
+  font-family: 'Nunito', sans-serif;
+}
+
+.upload-helper-text {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 8px 0 0 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.upload-download-intro {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.upload-template-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upload-template-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-color);
+  font-family: 'Nunito', sans-serif;
+}
+
+.upload-template-item:last-child {
+  border-bottom: none;
+}
+
+.upload-template-label {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.upload-template-btn {
+  flex-shrink: 0;
+}
+
+/* Different colors per template button (1–8) */
+.upload-template-btn-1 { background: #2563eb; color: white; }
+.upload-template-btn-1:hover { background: #1d4ed8; }
+
+.upload-template-btn-2 { background: #059669; color: white; }
+.upload-template-btn-2:hover { background: #047857; }
+
+.upload-template-btn-3 { background: #7c3aed; color: white; }
+.upload-template-btn-3:hover { background: #6d28d9; }
+
+.upload-template-btn-4 { background: #ea580c; color: white; }
+.upload-template-btn-4:hover { background: #c2410c; }
+
+.upload-template-btn-5 { background: #0d9488; color: white; }
+.upload-template-btn-5:hover { background: #0f766e; }
+
+.upload-template-btn-6 { background: #4f46e5; color: white; }
+.upload-template-btn-6:hover { background: #4338ca; }
+
+.upload-template-btn-7 { background: #be185d; color: white; }
+.upload-template-btn-7:hover { background: #9d174d; }
+
+.upload-template-btn-8 { background: #d97706; color: white; }
+.upload-template-btn-8:hover { background: #b45309; }
+
+.upload-page .upload-tip-link {
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+/* Upload button primary (green) */
+.upload-page .btn-checklist-primary {
+  background: #16a34a;
+  color: white;
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.upload-page .btn-checklist-primary:hover:not(:disabled) {
+  background: #15803d;
+}
+
+/* Notification popup (top-right, slide in from right) */
+.upload-page .notification-popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  max-width: 360px;
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

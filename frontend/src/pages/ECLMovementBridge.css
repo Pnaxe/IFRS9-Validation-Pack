@@ -1,0 +1,290 @@
+/* ECL Movement Bridge – pixel perfect to Data Management */
+
+/* Date input with calendar icon – match Status field borders */
+.date-input-with-icon {
+  position: relative;
+  display: inline-block;
+  min-width: 140px;
+  width: 140px;
+}
+
+.date-input-with-icon input {
+  width: 100%;
+  padding: 6px 32px 6px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-family: 'Nunito', sans-serif;
+  color: var(--text-primary);
+  background: white;
+  height: 30px;
+}
+
+.date-input-with-icon input:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.date-input-with-icon .date-input-icon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: auto;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.date-input-with-icon .date-input-icon:hover {
+  color: var(--primary-blue);
+}
+
+/* DatePicker popper – above everything (table headers, etc.) */
+.ecl-datepicker-popper {
+  z-index: 9999 !important;
+}
+
+/* Run controls aligned in header */
+.ecl-movement-run-controls .filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Run button in header (same as Stage Migration Apply) */
+.ecl-movement-run-btn {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.ecl-movement-run-btn:hover {
+  background: #1d4ed8;
+}
+
+.ecl-movement-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ecl-movement-filter-group label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-filter-group .react-datepicker-wrapper {
+  width: 100%;
+}
+
+.ecl-movement-filter-group .react-datepicker-wrapper input {
+  width: 100%;
+}
+
+.ecl-movement-filter-group input {
+  width: 100%;
+}
+
+.ecl-movement-filter-group input,
+.ecl-movement-filter-group .form-control {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-family: 'Nunito', sans-serif;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.ecl-movement-filter-group input:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Error banner */
+.ecl-movement-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.ecl-movement-error-content {
+  flex: 1;
+}
+
+.ecl-movement-error-content p:first-child {
+  font-weight: 600;
+  color: #b91c1c;
+  margin: 0 0 4px 0;
+  font-size: 0.8rem;
+}
+
+.ecl-movement-error-content p:last-child {
+  font-size: 0.75rem;
+  color: #991b1b;
+  margin: 0;
+}
+
+.ecl-movement-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--primary-blue);
+  color: white;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-retry-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Movement summary cards */
+.ecl-movement-summary {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 20px;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.ecl-movement-summary-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .ecl-movement-summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ecl-movement-summary-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.ecl-movement-summary-item {
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--main-bg);
+}
+
+.ecl-movement-summary-item label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-summary-item .value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Waterfall card */
+.ecl-movement-waterfall-card {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 20px;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.ecl-movement-waterfall-card h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+/* Table card – sharp corners, spaced from content below */
+.ecl-movement-table-card {
+  background: white;
+  border-radius: 0;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.ecl-movement-table-card .card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ecl-movement-table-card .card-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-table-card .table-wrap {
+  overflow-x: auto;
+}
+
+/* Table row highlights for Opening/Closing ECL (used on results page) */
+.ecl-table tbody tr.row-opening-ecl {
+  background: rgba(219, 234, 254, 0.5);
+}
+
+.ecl-table tbody tr.row-closing-ecl {
+  background: #dbeafe;
+  font-weight: 600;
+}
+
+/* Loading / empty state */
+.ecl-movement-state {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-family: 'Nunito', sans-serif;
+  margin-bottom: 16px;
+}
+

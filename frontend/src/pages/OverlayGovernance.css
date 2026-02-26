@@ -1,0 +1,176 @@
+/* Overlay Governance – aligned with Data Management / Stage Migration / Data Quality */
+
+.overlay-governance-page.reports-container {
+  padding: 0;
+  background: var(--main-bg);
+  min-height: 100%;
+}
+
+.overlay-governance-page .report-header {
+  flex-shrink: 0;
+}
+
+.overlay-governance-page .filters-container {
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+.overlay-governance-page .report-filters {
+  border-radius: 0;
+}
+
+/* Apply button in header */
+.overlay-governance-apply-btn {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.overlay-governance-apply-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Filters grid – 2 columns */
+.overlay-governance-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 16px;
+}
+
+@media (min-width: 640px) {
+  .overlay-governance-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.overlay-governance-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.overlay-governance-filter-group label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-family: 'Nunito', sans-serif;
+}
+
+.overlay-governance-filter-group .react-datepicker-wrapper {
+  width: 100%;
+}
+
+.overlay-governance-filter-group .react-datepicker-wrapper input {
+  width: 100%;
+}
+
+.overlay-governance-filter-group input,
+.overlay-governance-filter-group .form-control {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-family: 'Nunito', sans-serif;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.overlay-governance-filter-group input:focus,
+.overlay-governance-filter-group .form-control:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Table card */
+.overlay-governance-table-card {
+  background: white;
+  border-radius: 0;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.overlay-governance-table-card .card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.overlay-governance-table-card .card-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.overlay-governance-table-card .table-wrap {
+  overflow-x: auto;
+}
+
+/* Clickable row in overlay summary */
+.overlay-governance-row-clickable {
+  cursor: pointer;
+}
+
+.overlay-governance-row-clickable:hover {
+  background: #f8fafc;
+}
+
+.overlay-governance-row-selected {
+  background: #dbeafe;
+}
+
+/* Badges */
+.overlay-governance-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: 'Nunito', sans-serif;
+}
+
+.overlay-governance-badge-increase {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.overlay-governance-badge-decrease {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.overlay-governance-badge-approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.overlay-governance-badge-pending {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.overlay-governance-badge-pass {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.overlay-governance-badge-fail {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Loading state */
+.overlay-governance-state {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-family: 'Nunito', sans-serif;
+  margin-bottom: 16px;
+}

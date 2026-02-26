@@ -1,0 +1,209 @@
+/* ECL Movement Results – aligned with Stage Migration */
+
+.ecl-movement-results-page.reports-container {
+  padding: 0;
+  background: var(--main-bg);
+  min-height: 100%;
+}
+
+.ecl-movement-results-page .report-header {
+  flex-shrink: 0;
+}
+
+.ecl-movement-results-page .filters-container {
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+/* Back button – styled like Apply button */
+.ecl-movement-results-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--primary-blue);
+  color: white;
+  text-decoration: none;
+  transition: all 0.2s;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-results-back-btn:hover {
+  background: #1d4ed8;
+  color: white;
+  text-decoration: none;
+}
+
+/* Applied params bar */
+.ecl-movement-results-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-results-param {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ecl-movement-results-param strong {
+  color: var(--text-primary);
+}
+
+/* Table row highlights for Opening/Closing ECL */
+.ecl-movement-results-page .ecl-table tbody tr.row-opening-ecl {
+  background: rgba(219, 234, 254, 0.5);
+}
+
+.ecl-movement-results-page .ecl-table tbody tr.row-closing-ecl {
+  background: #dbeafe;
+  font-weight: 600;
+}
+
+/* Segment header colors */
+.ecl-movement-results-page .ecl-results-header-blue {
+  background: rgba(37, 99, 235, 0.15);
+  border-bottom-color: #93c5fd;
+}
+
+.ecl-movement-results-page .ecl-results-header-blue h2 {
+  color: #1e40af;
+}
+
+.ecl-movement-results-page .ecl-results-header-green {
+  background: rgba(34, 197, 94, 0.15);
+  border-bottom-color: #86efac;
+}
+
+.ecl-movement-results-page .ecl-results-header-green h2 {
+  color: #15803d;
+}
+
+.ecl-movement-results-page .ecl-results-header-purple {
+  background: rgba(139, 92, 246, 0.15);
+  border-bottom-color: #c4b5fd;
+}
+
+.ecl-movement-results-page .ecl-results-header-purple h2 {
+  color: #7c3aed;
+}
+
+.ecl-movement-results-page .ecl-results-header-amber {
+  background: rgba(245, 158, 11, 0.15);
+  border-bottom-color: #fcd34d;
+}
+
+.ecl-movement-results-page .ecl-results-header-amber h2 {
+  color: #b45309;
+}
+
+/* Report footer – summary */
+.ecl-movement-download-btn {
+  background: #059669;
+  color: white;
+}
+
+.ecl-movement-download-btn:hover {
+  background: #047857;
+}
+
+.ecl-movement-report-explanation {
+  padding: 20px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  font-family: 'Nunito', sans-serif;
+}
+
+.ecl-movement-report-explanation p {
+  margin: 0 0 12px 0;
+}
+
+.ecl-movement-report-explanation p:last-child {
+  margin-bottom: 0;
+}
+
+.ecl-movement-report-explanation strong {
+  color: var(--text-primary);
+}
+
+/* Skeleton loading state */
+.ecl-results-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ecl-results-skeleton .ecl-skeleton-card .skeleton {
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--border-color) 0%,
+    rgba(148, 163, 184, 0.45) 50%,
+    var(--border-color) 100%
+  );
+  background-size: 200% 100%;
+  animation: ecl-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.ecl-results-skeleton .skeleton-cell,
+.ecl-results-skeleton .skeleton-title {
+  height: 14px;
+  display: inline-block;
+}
+
+.ecl-results-skeleton .skeleton-line {
+  height: 12px;
+  margin-bottom: 12px;
+  border-radius: 4px;
+}
+
+.ecl-results-skeleton .ecl-skeleton-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  min-height: 300px;
+}
+
+.ecl-results-skeleton .skeleton-chart-bar {
+  border-radius: 4px 4px 0 0;
+  min-height: 40px;
+}
+
+.ecl-results-skeleton .ecl-skeleton-summary {
+  padding: 20px;
+}
+
+@keyframes ecl-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Error state */
+.ecl-movement-results-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 48px 20px;
+  text-align: center;
+  color: #dc2626;
+  font-size: 0.9rem;
+  font-family: 'Nunito', sans-serif;
+  margin-bottom: 16px;
+}

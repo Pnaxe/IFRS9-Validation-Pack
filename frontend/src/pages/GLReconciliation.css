@@ -1,0 +1,129 @@
+/* GL Reconciliation – aligned with Data Management / Stage Migration / Data Quality */
+
+.gl-reconciliation-page.reports-container {
+  padding: 0;
+  background: var(--main-bg);
+  min-height: 100%;
+}
+
+.gl-reconciliation-page .report-header {
+  flex-shrink: 0;
+}
+
+.gl-reconciliation-page .filters-container {
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+.gl-reconciliation-page .report-filters {
+  border-radius: 0;
+}
+
+/* Apply button in header */
+.gl-reconciliation-apply-btn {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.gl-reconciliation-apply-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Filters grid */
+.gl-reconciliation-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 16px;
+}
+
+@media (min-width: 640px) {
+  .gl-reconciliation-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .gl-reconciliation-filters {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.gl-reconciliation-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gl-reconciliation-filter-group label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-family: 'Nunito', sans-serif;
+}
+
+.gl-reconciliation-filter-group .react-datepicker-wrapper {
+  width: 100%;
+}
+
+.gl-reconciliation-filter-group .react-datepicker-wrapper input {
+  width: 100%;
+}
+
+.gl-reconciliation-filter-group input,
+.gl-reconciliation-filter-group .form-control {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-family: 'Nunito', sans-serif;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.gl-reconciliation-filter-group input:focus,
+.gl-reconciliation-filter-group .form-control:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Table card */
+.gl-reconciliation-table-card {
+  background: white;
+  border-radius: 0;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.gl-reconciliation-table-card .card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gl-reconciliation-table-card .card-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.gl-reconciliation-table-card .table-wrap {
+  overflow-x: auto;
+}
+
+/* Loading state */
+.gl-reconciliation-state {
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-family: 'Nunito', sans-serif;
+  margin-bottom: 16px;
+}
