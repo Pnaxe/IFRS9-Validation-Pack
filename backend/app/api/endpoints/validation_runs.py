@@ -80,3 +80,40 @@ async def delete_validation_run(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/context/latest")
+async def get_latest_context(
+    db: Session = Depends(get_db)
+):
+    """
+    Get latest available run context (fic_mis_date, run_key) from source snapshots.
+    """
+    try:
+        service = ValidationRunService(db)
+        result = service.get_latest_context()
+        if not result:
+            return {"fic_mis_date": None, "run_key": None}
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/context/snapshot-exists")
+async def check_snapshot_exists(
+    fic_mis_date: date = Query(...),
+    run_key: int = Query(...),
+    db: Session = Depends(get_db)
+):
+    """
+    Check if a selected (fic_mis_date, run_key) snapshot exists in source data.
+    """
+    try:
+        service = ValidationRunService(db)
+        return {
+            "fic_mis_date": fic_mis_date,
+            "run_key": run_key,
+            "exists": service.snapshot_exists(fic_mis_date, run_key),
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

@@ -20,6 +20,22 @@ export const getMovementComponents = async (params) => {
   return response.data
 }
 
+// ECL Analysis
+export const getECLAnalysisReport = async (params) => {
+  const response = await api.get('/ecl-analysis/report', { params })
+  return response.data
+}
+
+export const getECLAIAnalysis = async (params) => {
+  const response = await api.get('/ecl-analysis/ai-analysis', { params })
+  return response.data
+}
+
+export const getECLDimRuns = async (params = {}) => {
+  const response = await api.get('/ecl-analysis/dim-runs', { params })
+  return response.data
+}
+
 // Stage Migration
 export const getStageMigrationSummary = async (params) => {
   const response = await api.get('/stage-migration/summary', { params })
@@ -44,6 +60,21 @@ export const getDataQualityScorecard = async (params) => {
 
 export const getDataQualityChecks = async (params) => {
   const response = await api.get('/data-quality/checks', { params })
+  return response.data
+}
+
+export const runDataQualitySourceRules = async (params) => {
+  const response = await api.get('/data-quality/source-rules', { params })
+  return response.data
+}
+
+export const getDataQualitySourceDates = async (params = {}) => {
+  const response = await api.get('/data-quality/source-dates', { params })
+  return response.data
+}
+
+export const getDataQualitySourceRulesReport = async (params) => {
+  const response = await api.get('/data-quality/source-rules-report', { params })
   return response.data
 }
 
@@ -94,6 +125,11 @@ export const getConcentrationRisk = async (params) => {
   return response.data
 }
 
+export const getPortfolioAIAnalysis = async (params) => {
+  const response = await api.get('/portfolio-analytics/ai-analysis', { params })
+  return response.data
+}
+
 // GL Reconciliation
 export const getECLReconciliation = async (params) => {
   const response = await api.get('/gl-reconciliation/ecl-reconciliation', { params })
@@ -129,6 +165,16 @@ export const getDirectionalConsistency = async (params) => {
 // Validation Runs
 export const getValidationRuns = async (params) => {
   const response = await api.get('/validation-runs/', { params })
+  return response.data
+}
+
+export const getLatestRunContext = async () => {
+  const response = await api.get('/validation-runs/context/latest')
+  return response.data
+}
+
+export const checkSnapshotExists = async (params) => {
+  const response = await api.get('/validation-runs/context/snapshot-exists', { params })
   return response.data
 }
 
@@ -169,6 +215,11 @@ export const deleteDataFile = async (fileId) => {
 
 export const processDataFile = async (fileId) => {
   const response = await api.post(`/data-management/files/${fileId}/process`)
+  return response.data
+}
+
+export const getSourceStatus = async () => {
+  const response = await api.get('/data-management/source-status')
   return response.data
 }
 

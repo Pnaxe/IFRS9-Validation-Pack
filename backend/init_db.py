@@ -1,9 +1,7 @@
 """
 Database initialization script.
-- When USE_SQLITE=true (default): creates sqlite:///./ifrs9_data.db in the backend
-  directory and all tables. No MySQL required.
-- When USE_SQLITE=false: creates the MySQL database ifrs9_validation if it does
-  not exist, then creates all tables.
+- Creates the MySQL database ifrs9_validation if it does not exist, then creates
+  all tables.
 - Seeds sample validation runs if the table is empty.
 Run from the backend directory:
   python init_db.py
@@ -25,9 +23,7 @@ from app.models.validation_models import ValidationRun, ValidationStatus
 
 
 def create_mysql_database_if_not_exists():
-    """Create MySQL database ifrs9_validation if it does not exist. No-op when USE_SQLITE=true."""
-    if settings.USE_SQLITE:
-        return
+    """Create MySQL database ifrs9_validation if it does not exist."""
     db_name = settings.DB_NAME
     url_without_db = (
         f"mysql+pymysql://{settings.DB_USER}:{settings.DB_PASSWORD}"
@@ -112,9 +108,7 @@ def seed_validation_runs():
 
 
 def init_db():
-    """Create database (if MySQL) and all tables. Seed validation runs if empty."""
-    if settings.USE_SQLITE:
-        print("Using SQLite: ifrs9_data.db")
+    """Create MySQL database and all tables. Seed validation runs if empty."""
     create_mysql_database_if_not_exists()
     Base.metadata.create_all(bind=engine)
     print("Database tables created successfully.")

@@ -1,11 +1,9 @@
-import { useState, useMemo, forwardRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { format } from 'date-fns'
+import { useEffect, useMemo, useState, forwardRef } from 'react'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
-import { Calendar, Play, Eye } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
-import { getValidationRuns } from '../api/api'
+import { Calendar, Play } from 'lucide-react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { getDataQualitySourceDates, getDataQualitySourceRulesReport } from '../api/api'
 import './DataManagement.css'
 import './DataQuality.css'
 
@@ -24,382 +22,242 @@ const DateInputWithIcon = forwardRef(({ value, onClick, onChange, ...props }, re
   </div>
 ))
 
-export default function DataQuality() {
-  const navigate = useNavigate()
-  const [currentDate, setCurrentDate] = useState(new Date())
-  const [currentRunKey, setCurrentRunKey] = useState(1)
-  const [dateFrom, setDateFrom] = useState(null)
-  const [dateTo, setDateTo] = useState(null)
-  const [statusFilter, setStatusFilter] = useState('')
-  const [currentPage, setCurrentPage] = useState(1)
-  const limit = 25
+DateInputWithIcon.displayName = 'DateInputWithIcon'
 
-  const { data: runs = [], isLoading, isError, error } = useQuery({
-    queryKey: ['validation-runs-data-quality', { limit: 500 }],
-    queryFn: () => getValidationRuns({ limit: 500 }),
+export default function DataQuality() {
+  const [selectedDate, setSelectedDate] = useState(null)
+  const [expandedIssueKey, setExpandedIssueKey] = useState(null)
+
+  const { data: availableDatesRaw = [], isLoading: datesLoading, isError: datesError, error: datesErr } = useQuery({
+    queryKey: ['dq-source-dates', { limit: 500 }],
+    queryFn: () => getDataQualitySourceDates({ limit: 500 }),
     retry: false
   })
 
-  const filteredRuns = useMemo(() => {
-    let list = runs
-    if (dateFrom) {
-      const from = dateFrom instanceof Date ? dateFrom : new Date(dateFrom)
-      list = list.filter((r) => {
-        const rd = typeof r.run_date === 'string' ? new Date(r.run_date) : r.run_date
-        return rd >= from
-      })
-    }
-    if (dateTo) {
-      const to = dateTo instanceof Date ? dateTo : new Date(dateTo)
-      list = list.filter((r) => {
-        const rd = typeof r.run_date === 'string' ? new Date(r.run_date) : r.run_date
-        return rd <= to
-      })
-    }
-    if (statusFilter) {
-      list = list.filter(
-        (r) => (r.validation_status || '').toLowerCase() === statusFilter.toLowerCase()
-      )
-    }
+  const availableDates = useMemo(() => {
+    const list = Array.isArray(availableDatesRaw) ? availableDatesRaw : []
     return list
-  }, [runs, dateFrom, dateTo, statusFilter])
+      .map((s) => {
+        const d = new Date(s)
+        return Number.isNaN(d.getTime()) ? null : d
+      })
+      .filter(Boolean)
+  }, [availableDatesRaw])
 
-  const totalRuns = filteredRuns.length
-  const totalPages = Math.max(1, Math.ceil(totalRuns / limit))
-  const currentPageSafe = Math.min(currentPage, totalPages)
-  const startIndex = (currentPageSafe - 1) * limit
-  const endIndex = startIndex + limit
-  const pageRuns = filteredRuns.slice(startIndex, endIndex)
-  const displayStart = totalRuns === 0 ? 0 : startIndex + 1
-  const displayEnd = Math.min(endIndex, totalRuns)
-
-  const handleExecute = () => {
-    const priorDate = new Date(currentDate)
-    priorDate.setMonth(priorDate.getMonth() - 1)
-    const q = new URLSearchParams({
-      current_period_date: format(currentDate, 'yyyy-MM-dd'),
-      prior_period_date: format(priorDate, 'yyyy-MM-dd'),
-      current_run_key: String(currentRunKey),
-      prior_run_key: String(currentRunKey)
+  const availableDateSet = useMemo(() => {
+    const set = new Set()
+    availableDates.forEach((d) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const dd = String(d.getDate()).padStart(2, '0')
+      set.add(`${y}-${m}-${dd}`)
     })
-    navigate(`/data-quality/results?${q.toString()}`)
+    return set
+  }, [availableDates])
+
+  useEffect(() => {
+    if (!availableDates.length) return
+    setSelectedDate((prev) => prev || availableDates[0])
+  }, [availableDates])
+
+  const toYmd = (dt) => {
+    const y = dt.getFullYear()
+    const m = String(dt.getMonth() + 1).padStart(2, '0')
+    const d = String(dt.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
   }
 
-  const handleViewResults = (run) => {
-    const runDate =
-      typeof run.run_date === 'string'
-        ? run.run_date
-        : format(new Date(run.run_date), 'yyyy-MM-dd')
-    const prior = new Date(runDate)
-    prior.setMonth(prior.getMonth() - 1)
-    const priorStr = format(prior, 'yyyy-MM-dd')
-    const q = new URLSearchParams({
-      current_period_date: runDate,
-      prior_period_date: priorStr,
-      current_run_key: String(run.run_key ?? 1),
-      prior_run_key: String(run.run_key ?? 1)
+  const sourceRulesMutation = useMutation({
+    mutationFn: ({ fic_mis_date, limit_per_rule }) =>
+      getDataQualitySourceRulesReport({ fic_mis_date, limit_per_rule, top_n: 20 })
+  })
+
+  const report = sourceRulesMutation.data && typeof sourceRulesMutation.data === 'object'
+    ? sourceRulesMutation.data
+    : null
+  const sourceIssues = Array.isArray(report?.issues) ? report.issues : []
+
+  const issuesSummary = useMemo(() => {
+    const byRule = {}
+    sourceIssues.forEach((i) => {
+      const k = `${i.rule_id || ''} ${i.rule_name || ''}`.trim()
+      byRule[k] = (byRule[k] || 0) + 1
     })
-    navigate(`/data-quality/results?${q.toString()}`)
+    return Object.entries(byRule).sort((a, b) => b[1] - a[1]).slice(0, 6)
+  }, [sourceIssues])
+
+  const getSeverityClass = (severity) => {
+    if (severity === 'Critical') return 'data-quality-badge data-quality-badge-critical'
+    if (severity === 'High') return 'data-quality-badge data-quality-badge-high'
+    return 'data-quality-badge data-quality-badge-medium'
   }
 
-  const handleStatusFilterChange = (e) => {
-    setStatusFilter(e.target.value)
-    setCurrentPage(1)
-  }
-
-  const formatRunDate = (d) => {
-    if (!d) return '-'
-    const dt = typeof d === 'string' ? new Date(d) : d
-    return format(dt, 'yyyy-MM-dd')
-  }
-
-  const formatCreatedDate = (d) => {
-    if (!d) return '-'
-    const dt = typeof d === 'string' ? new Date(d) : d
-    return format(dt, 'yyyy-MM-dd HH:mm')
-  }
-
-  const getStatusBadgeClass = (status) => {
-    const s = (status || '').toLowerCase()
-    if (s === 'pass') return 'status-badge-success'
-    if (s === 'fail') return 'status-badge-error'
-    return 'status-badge-neutral'
-  }
-
+  const canRun = Boolean(
+    selectedDate &&
+    (availableDateSet.size === 0 || availableDateSet.has(toYmd(selectedDate)))
+  )
   return (
     <div className="data-quality-page reports-container">
-      {/* Header – match ECL Movement Bridge / Stage Migration */}
       <div className="report-header" style={{ flexShrink: 0 }}>
         <div className="report-header-content">
-          <h2 className="report-title">Data Quality & Completeness Dashboard</h2>
+          <h2 className="report-title">Data Quality</h2>
           <p className="report-subtitle">
-            Scorecard by portfolio and detailed quality checks for the selected period.
+            Select data, run the source checks, and review the issues returned.
           </p>
         </div>
-        <div className="report-header-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={handleExecute}
-            className="btn-checklist data-quality-apply-btn"
-          >
-            <Play size={16} />
-            Apply
-          </button>
-        </div>
       </div>
 
-      {/* Filters Container – match ECL Movement Bridge */}
-      <div className="filters-container" style={{ flexShrink: 0 }}>
+      <div className="filters-container dq-top-controls" style={{ flexShrink: 0 }}>
         <div className="report-filters">
-          <div className="report-filters-left">
-            {/* Run Date From */}
-            <div className="filter-group">
+          <div className="report-filters-left dq-top-controls-inner">
+            <div className="filter-group dq-top-picker">
               <label className="filter-label" style={{ marginRight: '8px' }}>
-                Run Date From:
+                FIC MIS Date:
               </label>
               <DatePicker
-                selected={dateFrom}
-                onChange={(d) => {
-                  setDateFrom(d)
-                  setCurrentPage(1)
-                }}
+                selected={selectedDate}
+                onChange={(d) => setSelectedDate(d)}
                 dateFormat="yyyy-MM-dd"
-                placeholderText="All"
-                isClearable
+                placeholderText={datesLoading ? 'Loading dates...' : 'Select a date'}
                 customInput={<DateInputWithIcon />}
                 popperClassName="ecl-datepicker-popper"
-                style={{ minWidth: '140px', width: '140px' }}
+                includeDates={availableDates.length ? availableDates : undefined}
               />
             </div>
 
-            {/* Run Date To */}
-            <div className="filter-group">
-              <label className="filter-label" style={{ marginRight: '8px' }}>
-                Run Date To:
-              </label>
-              <DatePicker
-                selected={dateTo}
-                onChange={(d) => {
-                  setDateTo(d)
-                  setCurrentPage(1)
-                }}
-                dateFormat="yyyy-MM-dd"
-                placeholderText="All"
-                isClearable
-                customInput={<DateInputWithIcon />}
-                popperClassName="ecl-datepicker-popper"
-                style={{ minWidth: '140px', width: '140px' }}
-              />
-            </div>
-
-            {/* Status Filter */}
-            <div className="filter-group">
-              <label className="filter-label" style={{ marginRight: '8px' }}>
-                Status:
-              </label>
-              <select
-                value={statusFilter}
-                onChange={handleStatusFilterChange}
-                className="filter-input"
-                style={{ minWidth: '140px', width: '140px' }}
-              >
-                <option value="">All Statuses</option>
-                <option value="Pass">Pass</option>
-                <option value="Warning">Warning</option>
-                <option value="Fail">Fail</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Run history table – same layout as ECL Movement Bridge / Stage Migration */}
-      <div
-        className="report-content-container ecl-table-container"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          flex: 1,
-          overflow: 'auto',
-          minHeight: 0,
-          padding: 0,
-          height: '100%'
-        }}
-      >
-        {isLoading && runs.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '200px',
-              gap: '16px'
-            }}
-          >
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-              Loading run history...
-            </p>
-          </div>
-        ) : (
-          <table className="ecl-table" style={{ fontSize: '0.75rem', width: '100%' }}>
-            <thead
-              style={{
-                position: 'sticky',
-                top: 0,
-                zIndex: 10,
-                background: 'var(--sidebar-bg)'
+            <button
+              type="button"
+              className={`dq-top-run-button ${sourceRulesMutation.isLoading ? 'is-loading' : ''}`}
+              disabled={!canRun || sourceRulesMutation.isLoading}
+              onClick={() => {
+                if (!selectedDate) return
+                const ymd = toYmd(selectedDate)
+                if (availableDateSet.size > 0 && !availableDateSet.has(ymd)) return
+                setExpandedIssueKey(null)
+                sourceRulesMutation.mutate({ fic_mis_date: ymd, limit_per_rule: 200 })
               }}
             >
-              <tr>
-                <th style={{ padding: '6px 10px' }}>RUN ID</th>
-                <th style={{ padding: '6px 10px' }}>RUN DATE</th>
-                <th style={{ padding: '6px 10px' }}>FIC MIS DATE</th>
-                <th style={{ padding: '6px 10px', textAlign: 'right' }}>RUN KEY</th>
-                <th style={{ padding: '6px 10px' }}>STATUS</th>
-                <th style={{ padding: '6px 10px', textAlign: 'right' }}>EXCEPTIONS</th>
-                <th style={{ padding: '6px 10px' }}>CREATED BY</th>
-                <th style={{ padding: '6px 10px' }}>CREATED DATE</th>
-                <th style={{ padding: '6px 10px' }}>ACTIONS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isError ? (
-                <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '16px', color: '#dc2626' }}>
-                    {error?.message || 'Failed to load run history.'}
-                  </td>
-                </tr>
-              ) : totalRuns === 0 ? (
-                <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '16px' }}>
-                    No validation runs found.
-                  </td>
-                </tr>
+              {sourceRulesMutation.isLoading ? (
+                <>
+                  <span className="dq-spinner dq-spinner-small" aria-hidden />
+                  <span>Running checks...</span>
+                </>
               ) : (
-                pageRuns.map((run, idx) => (
-                  <tr
-                    key={run.run_id}
-                    style={{
-                      height: '32px',
-                      backgroundColor:
-                        (startIndex + idx) % 2 === 0 ? '#fafafa' : '#f3f4f6'
-                    }}
-                  >
-                    <td style={{ padding: '4px 10px' }}>{run.run_id}</td>
-                    <td style={{ padding: '4px 10px' }}>{formatRunDate(run.run_date)}</td>
-                    <td style={{ padding: '4px 10px' }}>{formatRunDate(run.fic_mis_date)}</td>
-                    <td style={{ padding: '4px 10px', textAlign: 'right' }}>{run.run_key ?? '-'}</td>
-                    <td style={{ padding: '4px 10px' }}>
-                      <span className={`status-badge ${getStatusBadgeClass(run.validation_status)}`}>
-                        {run.validation_status || '-'}
-                      </span>
-                    </td>
-                    <td style={{ padding: '4px 10px', textAlign: 'right' }}>
-                      {run.total_exceptions != null ? run.total_exceptions : '-'}
-                    </td>
-                    <td style={{ padding: '4px 10px', color: 'var(--text-secondary)' }}>
-                      {run.created_by || '-'}
-                    </td>
-                    <td style={{ padding: '4px 10px', color: 'var(--text-secondary)', fontSize: '0.7rem' }}>
-                      {formatCreatedDate(run.created_date)}
-                    </td>
-                    <td style={{ padding: '4px 10px' }}>
-                      <button
-                        type="button"
-                        onClick={() => handleViewResults(run)}
-                        style={{
-                          color: '#2563eb',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: 0
-                        }}
-                        title="View data quality report"
-                      >
-                        <Eye size={16} />
-                      </button>
+                <>
+                  <Play size={16} />
+                  <span>Run Check</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {datesError && (
+        <div className="dq-inline-state dq-inline-error" style={{ padding: '0 20px 16px' }}>
+          Failed to load available dates: {datesErr?.message || 'Unknown error'}
+        </div>
+      )}
+
+      {!datesLoading && availableDatesRaw.length === 0 && !datesError && (
+        <div className="dq-inline-state" style={{ padding: '0 20px 16px' }}>
+          No staging dates found in the source tables.
+        </div>
+      )}
+
+      {sourceRulesMutation.isError && (
+        <div className="data-quality-table-card">
+          <div className="card-header">
+            <h2>Run Error</h2>
+          </div>
+          <div className="dq-results-empty">
+            Failed to run checks: {sourceRulesMutation.error?.message || 'Unknown error'}
+          </div>
+        </div>
+      )}
+
+      {sourceRulesMutation.isSuccess && (
+        <div className="data-quality-table-card">
+          <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+            <h2 style={{ margin: 0 }}>Issues Returned</h2>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
+              Found <strong>{sourceIssues.length}</strong> issue(s)
+              {issuesSummary.length > 0 ? `. Top rules: ${issuesSummary.map(([k, v]) => `${k} (${v})`).join(', ')}.` : '.'}
+            </div>
+          </div>
+
+          <div className="table-wrap dq-no-xscroll">
+            <table className="ecl-table dq-issues-table">
+              <thead>
+                <tr>
+                  <th>Table</th>
+                  <th>Rule</th>
+                  <th style={{ textAlign: 'center' }}>Severity</th>
+                  <th>Account</th>
+                  <th>Message</th>
+                  <th style={{ textAlign: 'center' }}>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sourceIssues.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="dq-results-empty">
+                      No issues found for the selected date.
                     </td>
                   </tr>
-                ))
-              )}
-
-              {/* Empty placeholder rows to always show 25 rows */}
-              {Array.from({
-                length: Math.max(0, limit - pageRuns.length)
-              }).map((_, index) => (
-                <tr
-                  key={`empty-${index}`}
-                  style={{
-                    height: '32px',
-                    backgroundColor:
-                      (pageRuns.length + index) % 2 === 0 ? '#fafafa' : '#f3f4f6'
-                  }}
-                >
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                  <td style={{ padding: '4px 10px' }}>&nbsp;</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* Pagination Footer – same pattern as ECL Movement Bridge */}
-      <div className="ecl-table-footer" style={{ flexShrink: 0 }}>
-        <div className="table-footer-left">
-          Showing {displayStart} to {displayEnd} of {totalRuns || 0} results.
+                ) : (
+                  sourceIssues.slice(0, 1000).flatMap((row, idx) => {
+                    const key = `${row.table_name}-${row.rule_id}-${idx}`
+                    const isOpen = expandedIssueKey === key
+                    return [
+                      (
+                        <tr key={key}>
+                          <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{row.table_name}</td>
+                          <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
+                            {row.rule_id} {row.rule_name}
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <span className={getSeverityClass(row.severity)}>{row.severity}</span>
+                          </td>
+                          <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{row.account_number || '-'}</td>
+                          <td className="dq-wrap" style={{ color: 'var(--text-secondary)' }}>{row.message}</td>
+                          <td style={{ textAlign: 'center' }}>
+                            <button
+                              type="button"
+                              className="dq-details-btn"
+                              onClick={() => setExpandedIssueKey((prev) => (prev === key ? null : key))}
+                            >
+                              {isOpen ? 'Hide' : 'View'}
+                            </button>
+                          </td>
+                        </tr>
+                      ),
+                      isOpen ? (
+                        <tr key={`${key}-details`} className="dq-details-row">
+                          <td colSpan={6} style={{ padding: '10px 12px' }}>
+                            <div className="dq-details-grid">
+                              <div><strong>D_START_DATE:</strong> {row.d_start_date || '-'}</div>
+                              <div><strong>D_LAST_PAYMENT_DATE:</strong> {row.d_last_payment_date || '-'}</div>
+                              <div><strong>FIC_MIS_DATE:</strong> {row.fic_mis_date || '-'}</div>
+                              <div><strong>D_NEXT_PAYMENT_DATE:</strong> {row.d_next_payment_date || '-'}</div>
+                              <div><strong>D_MATURITY_DATE:</strong> {row.d_maturity_date || '-'}</div>
+                              <div><strong>N_CURR_PAYMENT_RECD:</strong> {row.n_curr_payment_recd ?? '-'}</div>
+                              <div><strong>N_EOP_BAL:</strong> {row.n_eop_bal ?? '-'}</div>
+                              <div><strong>V_REPAYMENT_TYPE:</strong> {row.v_repayment_type || '-'}</div>
+                              <div><strong>N_INTEREST_FREQ:</strong> {row.n_interest_freq ?? '-'}</div>
+                              <div><strong>V_INTEREST_FREQ_UNIT:</strong> {row.v_interest_freq_unit || '-'}</div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : null
+                    ].filter(Boolean)
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div className="table-footer-right">
-          {totalPages > 1 && (
-            <div className="pagination-controls">
-              <button
-                type="button"
-                className="pagination-btn"
-                onClick={() =>
-                  setCurrentPage((prev) => Math.max(1, prev - 1))
-                }
-                disabled={currentPageSafe === 1}
-              >
-                Previous
-              </button>
-              <span
-                className="pagination-info"
-                style={{ fontSize: '0.7rem' }}
-              >
-                Page {currentPageSafe} of {totalPages}
-              </span>
-              <button
-                type="button"
-                className="pagination-btn"
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                }
-                disabled={currentPageSafe === totalPages}
-              >
-                Next
-              </button>
-            </div>
-          )}
-          {totalPages <= 1 && (
-            <div
-              style={{
-                fontSize: '0.7rem',
-                color: 'var(--text-secondary)'
-              }}
-            >
-              All data displayed
-            </div>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   )
 }

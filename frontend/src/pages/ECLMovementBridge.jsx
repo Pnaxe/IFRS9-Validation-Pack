@@ -36,6 +36,8 @@ export default function ECLMovementBridge() {
   const [dataSourceFileId, setDataSourceFileId] = useState('')
   const [currentPeriodDate, setCurrentPeriodDate] = useState(new Date())
   const [priorPeriodDate, setPriorPeriodDate] = useState(initialPriorDate)
+  const [currentRunKey, setCurrentRunKey] = useState(1)
+  const [priorRunKey, setPriorRunKey] = useState(1)
   const [currentPage, setCurrentPage] = useState(1)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [runToDelete, setRunToDelete] = useState(null)
@@ -121,8 +123,8 @@ export default function ECLMovementBridge() {
     const q = new URLSearchParams({
       current_period_date: format(currentPeriodDate, 'yyyy-MM-dd'),
       prior_period_date: format(priorPeriodDate, 'yyyy-MM-dd'),
-      current_run_key: '1',
-      prior_run_key: '1'
+      current_run_key: String(currentRunKey || 1),
+      prior_run_key: String(priorRunKey || 1)
     })
     if (dataSourceFileId) q.set('file_id', dataSourceFileId)
     navigate(`/ecl-movement/results?${q.toString()}`)
@@ -206,9 +208,8 @@ export default function ECLMovementBridge() {
     <div
       className="reports-container"
       style={{
-        height: '100%',
-        maxHeight: '100%',
-        overflow: 'hidden',
+        minHeight: '100%',
+        overflow: 'auto',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative'
@@ -259,10 +260,10 @@ export default function ECLMovementBridge() {
             </select>
           </div>
 
-          {/* Current Period Date */}
+          {/* Current FIC MIS Date */}
           <div className="filter-group">
             <label className="filter-label" style={{ marginRight: '8px' }}>
-              Current Period:
+              Current FIC MIS Date:
             </label>
             <DatePicker
               selected={currentPeriodDate}
@@ -274,10 +275,10 @@ export default function ECLMovementBridge() {
             />
           </div>
 
-          {/* Prior Period Date */}
+          {/* Prior FIC MIS Date */}
           <div className="filter-group">
             <label className="filter-label" style={{ marginRight: '8px' }}>
-              Prior Period:
+              Prior FIC MIS Date:
             </label>
             <DatePicker
               selected={priorPeriodDate}
@@ -286,6 +287,36 @@ export default function ECLMovementBridge() {
               customInput={<DateInputWithIcon />}
               popperClassName="ecl-datepicker-popper"
               style={{ minWidth: '140px', width: '140px' }}
+            />
+          </div>
+
+          {/* Current Run Key */}
+          <div className="filter-group">
+            <label className="filter-label" style={{ marginRight: '8px' }}>
+              Current Run Key:
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={currentRunKey}
+              onChange={(e) => setCurrentRunKey(parseInt(e.target.value, 10) || 1)}
+              className="filter-input"
+              style={{ minWidth: '80px', width: '80px' }}
+            />
+          </div>
+
+          {/* Prior Run Key */}
+          <div className="filter-group">
+            <label className="filter-label" style={{ marginRight: '8px' }}>
+              Prior Run Key:
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={priorRunKey}
+              onChange={(e) => setPriorRunKey(parseInt(e.target.value, 10) || 1)}
+              className="filter-input"
+              style={{ minWidth: '80px', width: '80px' }}
             />
           </div>
 

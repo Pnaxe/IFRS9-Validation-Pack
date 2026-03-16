@@ -268,3 +268,18 @@ async def download_template(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/source-status")
+async def get_source_status(
+    db: Session = Depends(get_db)
+):
+    """
+    Get source staging table status (stg_*), including row counts by run/date,
+    freshness, and recent upload/process history.
+    """
+    try:
+        service = DataManagementService(db)
+        return service.get_source_table_status()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

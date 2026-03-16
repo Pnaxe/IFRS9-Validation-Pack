@@ -10,6 +10,8 @@ from app.models.validation_models import (
     Overlay,
     OverlayApplication,
     DataFile,
+    FCTReportingLine,
+    DimRun,
 )
 
 __all__ = [
@@ -24,4 +26,6 @@ __all__ = [
     "Overlay",
     "OverlayApplication",
     "DataFile",
+    "FCTReportingLine",
+    "DimRun",
 ]

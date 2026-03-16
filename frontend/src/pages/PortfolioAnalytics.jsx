@@ -127,14 +127,40 @@ export default function PortfolioAnalytics() {
             Top ECL drivers, high-risk sectors, watchlist exposures and concentration risk for the selected period.
           </p>
         </div>
-        <div className="report-header-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="report-header-right" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div className="filter-group">
+            <label className="filter-label" style={{ marginRight: '8px' }}>
+              FIC MIS Date:
+            </label>
+            <DatePicker
+              selected={currentDate}
+              onChange={(d) => setCurrentDate(d)}
+              dateFormat="yyyy-MM-dd"
+              customInput={<DateInputWithIcon />}
+              popperClassName="ecl-datepicker-popper"
+              style={{ minWidth: '140px', width: '140px' }}
+            />
+          </div>
+          <div className="filter-group">
+            <label className="filter-label" style={{ marginRight: '8px' }}>
+              Run Key:
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={currentRunKey}
+              onChange={(e) => setCurrentRunKey(parseInt(e.target.value, 10) || 1)}
+              className="filter-input"
+              style={{ minWidth: '80px', width: '80px' }}
+            />
+          </div>
           <button
             type="button"
             onClick={handleExecute}
             className="btn-checklist portfolio-analytics-apply-btn"
           >
             <Play size={16} />
-            Apply
+            Execute
           </button>
         </div>
       </div>

@@ -7,6 +7,7 @@ from app.api.endpoints import (
     portfolio_analytics,
     gl_reconciliation,
     overlay_governance,
+    ecl_analysis,
     validation_runs,
     data_management
 )
@@ -20,5 +21,6 @@ api_router.include_router(parameter_validation.router, prefix="/parameter-valida
 api_router.include_router(portfolio_analytics.router, prefix="/portfolio-analytics", tags=["Portfolio Analytics"])
 api_router.include_router(gl_reconciliation.router, prefix="/gl-reconciliation", tags=["GL Reconciliation"])
 api_router.include_router(overlay_governance.router, prefix="/overlay-governance", tags=["Overlay Governance"])
+api_router.include_router(ecl_analysis.router, prefix="/ecl-analysis", tags=["ECL Analysis"])
 api_router.include_router(validation_runs.router, prefix="/validation-runs", tags=["Validation Runs"])
 api_router.include_router(data_management.router, prefix="/data-management", tags=["Data Management"])

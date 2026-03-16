@@ -132,9 +132,8 @@ export default function StageMigration() {
     <div
       className="stage-migration-page reports-container"
       style={{
-        height: '100%',
-        maxHeight: '100%',
-        overflow: 'hidden',
+        minHeight: '100%',
+        overflow: 'auto',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative'
@@ -154,7 +153,7 @@ export default function StageMigration() {
         >
           <div className="filter-group">
             <label className="filter-label" style={{ marginRight: '8px' }}>
-              Current Period:
+              Current FIC MIS Date:
             </label>
             <DatePicker
               selected={currentDate}
@@ -167,7 +166,7 @@ export default function StageMigration() {
           </div>
           <div className="filter-group">
             <label className="filter-label" style={{ marginRight: '8px' }}>
-              Prior Period:
+              Prior FIC MIS Date:
             </label>
             <DatePicker
               selected={priorDate}

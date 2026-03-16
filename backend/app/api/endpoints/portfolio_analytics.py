@@ -113,3 +113,24 @@ async def get_concentration_risk(
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/ai-analysis")
+async def get_ai_analysis(
+    current_period_date: date = Query(...),
+    current_run_key: int = Query(...),
+    db: Session = Depends(get_db)
+):
+    """
+    Run AI narrative analysis over selected portfolio metrics using Claude API.
+    """
+    try:
+        service = PortfolioAnalyticsService(db)
+        return service.get_ai_analysis(
+            current_period_date=current_period_date,
+            current_run_key=current_run_key
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

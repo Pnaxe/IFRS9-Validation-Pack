@@ -17,6 +17,10 @@ import GLReconciliation from './pages/GLReconciliation'
 import GLReconciliationResults from './pages/GLReconciliationResults'
 import OverlayGovernance from './pages/OverlayGovernance'
 import OverlayGovernanceResults from './pages/OverlayGovernanceResults'
+import ECLAnalysis from './pages/ECLAnalysis'
+import ECLAIReport from './pages/ECLAIReport'
+import CurrencyExposureReport from './pages/CurrencyExposureReport'
+import EADVSEOPVarianceReport from './pages/EADVSEOPVarianceReport'
 
 function App() {
   return (
@@ -40,6 +44,10 @@ function App() {
           <Route path="/gl-reconciliation/results" element={<GLReconciliationResults />} />
           <Route path="/overlay-governance" element={<OverlayGovernance />} />
           <Route path="/overlay-governance/results" element={<OverlayGovernanceResults />} />
+          <Route path="/ecl-analysis" element={<ECLAnalysis />} />
+          <Route path="/ecl-analysis/ai-report" element={<ECLAIReport />} />
+          <Route path="/currency-exposure" element={<CurrencyExposureReport />} />
+          <Route path="/ead-vs-eop-variance" element={<EADVSEOPVarianceReport />} />
         </Routes>
       </Layout>
     </Router>

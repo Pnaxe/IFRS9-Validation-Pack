@@ -11,6 +11,8 @@ from app.models.validation_models import (
     ECLMovementBridge,
     StageMigrationResult,
     DataQualityScore,
+    DimRun,
+    FCTReportingLine,
 )
 from app.schemas.validation_runs import ValidationRunResponse, ValidationRunCreate
 
@@ -77,3 +79,46 @@ class ValidationRunService:
         except Exception as e:
             self.db.rollback()
             raise
+
+    def get_latest_context(self) -> Optional[dict]:
+        """
+        Get latest available snapshot context from dim_run, validated in fct_reporting_lines.
+        """
+        try:
+            candidates = (
+                self.db.query(DimRun)
+                .order_by(DimRun.date.desc(), DimRun.latest_run_skey.desc())
+                .limit(200)
+                .all()
+            )
+            for c in candidates:
+                exists = (
+                    self.db.query(FCTReportingLine.id)
+                    .filter(
+                        FCTReportingLine.fic_mis_date == c.date,
+                        FCTReportingLine.n_run_key == int(c.latest_run_skey),
+                    )
+                    .first()
+                )
+                if exists:
+                    return {
+                        "fic_mis_date": c.date,
+                        "run_key": int(c.latest_run_skey),
+                    }
+            return None
+        except Exception:
+            return None
+
+    def snapshot_exists(self, fic_mis_date: date, run_key: int) -> bool:
+        try:
+            row = (
+                self.db.query(FCTReportingLine.id)
+                .filter(
+                    FCTReportingLine.fic_mis_date == fic_mis_date,
+                    FCTReportingLine.n_run_key == run_key,
+                )
+                .first()
+            )
+            return row is not None
+        except Exception:
+            return False

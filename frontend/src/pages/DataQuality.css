@@ -19,6 +19,98 @@
   border-radius: 0;
 }
 
+.dq-top-controls {
+  margin-bottom: 18px;
+}
+
+.dq-top-controls-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.dq-top-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dq-top-picker .react-datepicker-wrapper {
+  width: 180px;
+}
+
+.dq-top-picker .filter-input {
+  height: 36px;
+}
+
+.dq-top-run-button {
+  border: none;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0f172a, #2563eb);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dq-top-run-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.dq-top-run-button.is-loading {
+  background: linear-gradient(135deg, #0f172a, #1d4ed8);
+}
+
+.dq-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #ffffff;
+  animation: dq-spin 0.85s linear infinite;
+}
+
+.dq-spinner-small {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+.dq-loader-caption {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.dq-inline-state {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.dq-inline-error {
+  color: #b91c1c;
+}
+
+.dq-results-empty {
+  padding: 18px 14px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+@keyframes dq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Apply button in header */
 .data-quality-apply-btn {
   background: var(--primary-blue);
@@ -93,7 +185,7 @@
   background: white;
   border-radius: 0;
   border: 1px solid var(--border-color);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   overflow: hidden;
   margin-bottom: 24px;
 }
@@ -113,6 +205,76 @@
 
 .data-quality-table-card .table-wrap {
   overflow-x: auto;
+}
+
+/* Source-rule issues table: avoid horizontal scroll by using expandable details */
+.dq-no-xscroll {
+  overflow-x: hidden;
+}
+
+.dq-issues-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.dq-issues-table th,
+.dq-issues-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.dq-wrap {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.dq-details-btn {
+  font-size: 0.72rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: white;
+  cursor: pointer;
+}
+
+.dq-details-btn:hover {
+  background: #f9fafb;
+}
+
+.dq-details-row {
+  background: #f9fafb;
+}
+
+.dq-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .dq-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dq-top-controls-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dq-top-picker {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dq-top-picker .react-datepicker-wrapper {
+    width: 100%;
+  }
 }
 
 /* Status badges (scorecard) */

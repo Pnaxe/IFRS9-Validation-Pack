@@ -131,9 +131,8 @@ export default function GLReconciliation() {
     <div
       className="gl-reconciliation-page reports-container"
       style={{
-        height: '100%',
-        maxHeight: '100%',
-        overflow: 'hidden',
+        minHeight: '100%',
+        overflow: 'auto',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative'

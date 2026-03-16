@@ -4,15 +4,17 @@
 
 /* CSS Variables */
 :root {
-  --sidebar-bg: #1e3a5f;
-  --sidebar-hover: #2a4a6f;
-  --sidebar-active: #2563eb;
+  /* Deep navy UI theme */
+  --sidebar-bg: #0b1f3a;
+  --sidebar-hover: #102a4d;
+  --sidebar-active: #163a6b;
   --main-bg: #e5e7eb;
   --card-bg: #ffffff;
   --text-primary: #1e293b;
   --text-secondary: #64748b;
   --text-light: #94a3b8;
-  --border-color: #e2e8f0;
+  /* Very faint separators */
+  --border-color: rgba(148, 163, 184, 0.28);
   --primary-blue: #2563eb;
 }
 

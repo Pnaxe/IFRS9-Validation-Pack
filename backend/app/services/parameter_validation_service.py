@@ -3,7 +3,7 @@ Parameter Validation Service
 """
 from sqlalchemy.orm import Session
 from datetime import date
-from typing import List, Optional
+from typing import List, Dict, Optional
 from decimal import Decimal
 from app.schemas.parameter_validation import (
     PDValidationSummary,
@@ -11,8 +11,7 @@ from app.schemas.parameter_validation import (
     EADValidationSummary,
     PDSegmentHeatmap,
 )
-from app.models.validation_models import ValidationRun, ParameterValidation
-from app.models.validation_models import ValidationStatus
+from app.models.validation_models import FCTReportingLine
 
 
 def _to_decimal(val) -> Decimal:
@@ -26,66 +25,59 @@ def _to_decimal(val) -> Decimal:
         return Decimal("0")
 
 
+def _pct_change(current: Decimal, prior: Decimal) -> Decimal:
+    if prior == 0:
+        return Decimal("0")
+    return ((current - prior) / prior) * Decimal("100")
+
+
+def _to_stage(value, desc) -> int:
+    if value is not None:
+        try:
+            return int(value)
+        except Exception:
+            pass
+    if desc:
+        s = str(desc).lower()
+        if "stage 1" in s:
+            return 1
+        if "stage 2" in s:
+            return 2
+        if "stage 3" in s:
+            return 3
+    return 0
+
+
 class ParameterValidationService:
     def __init__(self, db: Session):
         self.db = db
 
-    def _get_run(
-        self,
-        run_date: date,
-        run_key: int,
-    ) -> Optional[ValidationRun]:
-        """
-        Find the validation run for the given date and run key.
-        """
+    def _rows(self, run_date: date, run_key: int) -> List[FCTReportingLine]:
         return (
-            self.db.query(ValidationRun)
+            self.db.query(FCTReportingLine)
             .filter(
-                ValidationRun.run_date == run_date,
-                ValidationRun.run_key == run_key,
-            )
-            .order_by(ValidationRun.created_date.desc())
-            .first()
-        )
-
-    def _get_parameter_rows(
-        self,
-        run_date: date,
-        run_key: int,
-        parameter_type: str,
-    ) -> List[ParameterValidation]:
-        """
-        Fetch ParameterValidation rows for a given run and parameter_type
-        ('PD', 'LGD', 'EAD').
-        """
-        run = self._get_run(run_date, run_key)
-        if not run:
-            return []
-        return (
-            self.db.query(ParameterValidation)
-            .filter(
-                ParameterValidation.run_id == run.run_id,
-                ParameterValidation.parameter_type == parameter_type,
+                FCTReportingLine.fic_mis_date == run_date,
+                FCTReportingLine.n_run_key == run_key,
             )
             .all()
         )
 
-    def _status_from_validation(
-        self,
-        status: Optional[ValidationStatus],
-    ) -> str:
-        """
-        Map ValidationStatus enum to a simple icon label.
-        """
-        if not status:
-            return "⚪"
-        if status == ValidationStatus.PASS:
-            return "✅"
-        if status == ValidationStatus.WARNING:
-            return "⚠️"
-        if status == ValidationStatus.FAIL:
-            return "❌"
-        return status.value
+    def _portfolio(self, r: FCTReportingLine) -> str:
+        return r.n_prod_segment or r.n_prod_name or "Unspecified"
+
+    def _group_by_portfolio(self, rows: List[FCTReportingLine]) -> Dict[str, List[FCTReportingLine]]:
+        grouped: Dict[str, List[FCTReportingLine]] = {}
+        for r in rows:
+            grouped.setdefault(self._portfolio(r), []).append(r)
+        return grouped
+
+    def _status_for_change(self, change_pct: Decimal) -> str:
+        abs_change = abs(change_pct)
+        if abs_change <= Decimal("10"):
+            return "Pass"
+        if abs_change <= Decimal("25"):
+            return "Review"
+        return "Fail"
 
     def get_pd_validation_summary(
         self,
@@ -94,54 +86,97 @@ class ParameterValidationService:
         current_run_key: int,
         prior_run_key: Optional[int],
     ) -> List[PDValidationSummary]:
-        """
-        Get PD validation summary by portfolio from parameter_validation
-        where parameter_type = 'PD'.
-        """
-        rows = self._get_parameter_rows(current_period_date, current_run_key, "PD")
-        if not rows:
+        prior_period_date = prior_period_date or current_period_date
+        prior_run_key = prior_run_key if prior_run_key is not None else current_run_key
+        current = self._group_by_portfolio(self._rows(current_period_date, current_run_key))
+        prior = self._group_by_portfolio(self._rows(prior_period_date, prior_run_key))
+        portfolios = sorted(set(current.keys()) | set(prior.keys()))
+        if not portfolios:
             return []
 
-        summaries: List[PDValidationSummary] = []
-        for r in rows:
-            current_val = _to_decimal(r.current_avg_value)
-            prior_val = _to_decimal(r.prior_avg_value)
-            change_pct = _to_decimal(r.change_pct)
-            observed = _to_decimal(r.observed_value)
-
-            if observed != 0:
-                pd_vs_observed = current_val / observed
-            else:
-                pd_vs_observed = Decimal("0")
-
-            summaries.append(
+        result: List[PDValidationSummary] = []
+        for p in portfolios:
+            cur_rows = current.get(p, [])
+            prv_rows = prior.get(p, [])
+            cur_avg = (
+                sum(_to_decimal(r.n_twelve_months_pd or r.n_pd_percent) for r in cur_rows) / Decimal(len(cur_rows))
+                if cur_rows else Decimal("0")
+            )
+            prv_avg = (
+                sum(_to_decimal(r.n_twelve_months_pd or r.n_pd_percent) for r in prv_rows) / Decimal(len(prv_rows))
+                if prv_rows else Decimal("0")
+            )
+            change = _pct_change(cur_avg, prv_avg)
+            observed_rate = (
+                Decimal(sum(1 for r in cur_rows if _to_stage(r.n_curr_ifrs_stage_skey, r.n_stage_descr) == 3))
+                / Decimal(len(cur_rows))
+                if cur_rows else Decimal("0")
+            )
+            pd_vs_observed = (cur_avg / observed_rate) if observed_rate != 0 else Decimal("0")
+            result.append(
                 PDValidationSummary(
-                    portfolio=r.portfolio_name,
-                    current_avg_pd_12m=current_val,
-                    prior_avg_pd_12m=prior_val,
-                    change_pct=change_pct,
-                    observed_default_rate=observed,
-                    pd_vs_observed=pd_vs_observed,
-                    status=self._status_from_validation(r.validation_status),
+                    portfolio=p,
+                    current_avg_pd_12m=cur_avg.quantize(Decimal("0.0001")),
+                    prior_avg_pd_12m=prv_avg.quantize(Decimal("0.0001")),
+                    change_pct=change.quantize(Decimal("0.01")),
+                    observed_default_rate=observed_rate.quantize(Decimal("0.0001")),
+                    pd_vs_observed=pd_vs_observed.quantize(Decimal("0.0001")),
+                    status=self._status_for_change(change),
                 )
             )
-
-        return summaries
+        return result
 
     def get_pd_heatmap(
         self,
         current_period_date: date,
         current_run_key: int,
     ) -> List[PDSegmentHeatmap]:
-        """
-        Get PD by segment heatmap.
+        grouped = self._group_by_portfolio(self._rows(current_period_date, current_run_key))
+        if not grouped:
+            return []
 
-        NOTE: There is no dedicated model for the segment breakdown yet,
-        so this still returns a minimal placeholder. When a segment-level
-        table is added, this should aggregate from there.
-        """
-        # For now keep the existing placeholder behaviour so the API continues to work.
-        return []
+        def _avg(vals: List[Decimal]) -> Decimal:
+            return (sum(vals) / Decimal(len(vals))) if vals else Decimal("0")
+
+        result: List[PDSegmentHeatmap] = []
+        for p, rows in sorted(grouped.items(), key=lambda x: x[0]):
+            stage_1_vals: List[Decimal] = []
+            s2_0_30: List[Decimal] = []
+            s2_31_60: List[Decimal] = []
+            s2_61_90: List[Decimal] = []
+            s2_91_plus: List[Decimal] = []
+            stage_3_vals: List[Decimal] = []
+
+            for r in rows:
+                pd = _to_decimal(r.n_twelve_months_pd or r.n_pd_percent)
+                stage = _to_stage(r.n_curr_ifrs_stage_skey, r.n_stage_descr)
+                dpd = int(r.n_delinquent_days or 0)
+                if stage == 1:
+                    stage_1_vals.append(pd)
+                elif stage == 2:
+                    if dpd <= 30:
+                        s2_0_30.append(pd)
+                    elif dpd <= 60:
+                        s2_31_60.append(pd)
+                    elif dpd <= 90:
+                        s2_61_90.append(pd)
+                    else:
+                        s2_91_plus.append(pd)
+                elif stage == 3:
+                    stage_3_vals.append(pd)
+
+            result.append(
+                PDSegmentHeatmap(
+                    portfolio=p,
+                    stage_1=_avg(stage_1_vals).quantize(Decimal("0.0001")),
+                    stage_2_0_30=_avg(s2_0_30).quantize(Decimal("0.0001")),
+                    stage_2_31_60=_avg(s2_31_60).quantize(Decimal("0.0001")),
+                    stage_2_61_90=_avg(s2_61_90).quantize(Decimal("0.0001")),
+                    stage_2_91_plus=_avg(s2_91_plus).quantize(Decimal("0.0001")),
+                    stage_3=_avg(stage_3_vals).quantize(Decimal("0.0001")),
+                )
+            )
+        return result
 
     def get_lgd_validation_summary(
         self,
@@ -150,42 +185,50 @@ class ParameterValidationService:
         current_run_key: int,
         prior_run_key: Optional[int],
     ) -> List[LGDValidationSummary]:
-        """
-        Get LGD validation summary by portfolio from parameter_validation
-        where parameter_type = 'LGD'.
-        """
-        rows = self._get_parameter_rows(current_period_date, current_run_key, "LGD")
-        if not rows:
+        prior_period_date = prior_period_date or current_period_date
+        prior_run_key = prior_run_key if prior_run_key is not None else current_run_key
+        current = self._group_by_portfolio(self._rows(current_period_date, current_run_key))
+        prior = self._group_by_portfolio(self._rows(prior_period_date, prior_run_key))
+        portfolios = sorted(set(current.keys()) | set(prior.keys()))
+        if not portfolios:
             return []
 
-        summaries: List[LGDValidationSummary] = []
-        for r in rows:
-            current_val = _to_decimal(r.current_avg_value)
-            prior_val = _to_decimal(r.prior_avg_value)
-            change_pct = _to_decimal(r.change_pct)
-            observed = _to_decimal(r.observed_value)
+        out: List[LGDValidationSummary] = []
+        for p in portfolios:
+            cur_rows = current.get(p, [])
+            prv_rows = prior.get(p, [])
+            cur_avg = (
+                sum(_to_decimal(r.n_lgd_percent) for r in cur_rows) / Decimal(len(cur_rows))
+                if cur_rows else Decimal("0")
+            )
+            prv_avg = (
+                sum(_to_decimal(r.n_lgd_percent) for r in prv_rows) / Decimal(len(prv_rows))
+                if prv_rows else Decimal("0")
+            )
+            change = _pct_change(cur_avg, prv_avg)
 
-            # Simple recovery trend indicator based on change
-            if change_pct > Decimal("5"):
-                trend = "⬆️ Higher LGD"
-            elif change_pct < Decimal("-5"):
-                trend = "⬇️ Improving recoveries"
+            coll_sum = sum(_to_decimal(r.n_collateral_amount) for r in cur_rows)
+            ead_sum = sum(_to_decimal(r.n_exposure_at_default_ncy or r.n_exposure_at_default_rcy) for r in cur_rows)
+            coverage = (coll_sum / ead_sum) if ead_sum > 0 else Decimal("0")
+            if change > Decimal("5"):
+                trend = "Higher LGD"
+            elif change < Decimal("-5"):
+                trend = "Improving recoveries"
             else:
-                trend = "➡️ Stable"
+                trend = "Stable"
 
-            summaries.append(
+            out.append(
                 LGDValidationSummary(
-                    portfolio=r.portfolio_name,
-                    current_avg_lgd=current_val,
-                    prior_avg_lgd=prior_val,
-                    change_pct=change_pct,
+                    portfolio=p,
+                    current_avg_lgd=cur_avg.quantize(Decimal("0.0001")),
+                    prior_avg_lgd=prv_avg.quantize(Decimal("0.0001")),
+                    change_pct=change.quantize(Decimal("0.01")),
                     recovery_trend=trend,
-                    lgd_vs_collateral_coverage=observed,
-                    status=self._status_from_validation(r.validation_status),
+                    lgd_vs_collateral_coverage=coverage.quantize(Decimal("0.0001")),
+                    status=self._status_for_change(change),
                 )
             )
-
-        return summaries
+        return out
 
     def get_ead_validation_summary(
         self,
@@ -194,37 +237,46 @@ class ParameterValidationService:
         current_run_key: int,
         prior_run_key: Optional[int],
     ) -> List[EADValidationSummary]:
-        """
-        Get EAD validation summary by portfolio from parameter_validation
-        where parameter_type = 'EAD'.
-        """
-        rows = self._get_parameter_rows(current_period_date, current_run_key, "EAD")
-        if not rows:
+        prior_period_date = prior_period_date or current_period_date
+        prior_run_key = prior_run_key if prior_run_key is not None else current_run_key
+        current = self._group_by_portfolio(self._rows(current_period_date, current_run_key))
+        prior = self._group_by_portfolio(self._rows(prior_period_date, prior_run_key))
+        portfolios = sorted(set(current.keys()) | set(prior.keys()))
+        if not portfolios:
             return []
 
-        summaries: List[EADValidationSummary] = []
-        for r in rows:
-            current_val = _to_decimal(r.current_avg_value)
-            prior_val = _to_decimal(r.prior_avg_value)
-            change_pct = _to_decimal(r.change_pct)
+        def _util(rows: List[FCTReportingLine]) -> Decimal:
+            if not rows:
+                return Decimal("0")
+            ratios: List[Decimal] = []
+            for r in rows:
+                ead = _to_decimal(r.n_exposure_at_default_ncy or r.n_exposure_at_default_rcy)
+                carrying = _to_decimal(r.n_carrying_amount_ncy or r.n_carrying_amount_rcy)
+                if ead > 0:
+                    ratios.append(carrying / ead)
+            return (sum(ratios) / Decimal(len(ratios))) if ratios else Decimal("0")
 
-            # Simple CCF stability label
-            if abs(change_pct) <= Decimal("5"):
+        result: List[EADValidationSummary] = []
+        for p in portfolios:
+            cur_util = _util(current.get(p, []))
+            prv_util = _util(prior.get(p, []))
+            change = _pct_change(cur_util, prv_util)
+
+            if abs(change) <= Decimal("5"):
                 ccf_stability = "Stable"
-            elif change_pct > 0:
+            elif change > 0:
                 ccf_stability = "Higher CCFs"
             else:
                 ccf_stability = "Lower CCFs"
 
-            summaries.append(
+            result.append(
                 EADValidationSummary(
-                    portfolio=r.portfolio_name,
-                    avg_limit_utilisation=current_val,
-                    prior_utilisation=prior_val,
-                    change_pct=change_pct,
+                    portfolio=p,
+                    avg_limit_utilisation=cur_util.quantize(Decimal("0.0001")),
+                    prior_utilisation=prv_util.quantize(Decimal("0.0001")),
+                    change_pct=change.quantize(Decimal("0.01")),
                     ccf_stability=ccf_stability,
-                    status=self._status_from_validation(r.validation_status),
+                    status=self._status_for_change(change),
                 )
             )
-
-        return summaries
+        return result

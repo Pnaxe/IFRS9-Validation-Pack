@@ -220,3 +220,47 @@ class DataFile(Base):
     uploaded_at = Column(DateTime, default=datetime.utcnow)
     processed_at = Column(DateTime, nullable=True)
     download_url = Column(String(500), nullable=True)
+
+
+class FCTReportingLine(Base):
+    """Primary IFRS9 source fact table."""
+    __tablename__ = "fct_reporting_lines"
+
+    id = Column(Integer, primary_key=True, index=True)
+    n_run_key = Column(Integer, nullable=False, index=True)
+    fic_mis_date = Column(Date, nullable=False, index=True)
+    n_account_number = Column(String(50), nullable=False, index=True)
+    n_partner_name = Column(String(255))
+    n_prod_segment = Column(String(255))
+    n_prod_name = Column(String(50))
+    n_curr_ifrs_stage_skey = Column(Integer, index=True)
+    n_prev_ifrs_stage_skey = Column(Integer)
+    n_stage_descr = Column(String(50))
+    n_delinquent_days = Column(Integer)
+    v_ccy_code = Column(String(3))
+    n_in_cooling_period_flag = Column(Integer, nullable=False, default=0)
+    n_curr_interest_rate = Column(Numeric(11, 6))
+    n_effective_interest_rate = Column(Numeric(15, 11))
+    d_maturity_date = Column(Date)
+    n_exposure_at_default_ncy = Column(Numeric(22, 3))
+    n_exposure_at_default_rcy = Column(Numeric(22, 3))
+    n_carrying_amount_ncy = Column(Numeric(22, 3))
+    n_carrying_amount_rcy = Column(Numeric(22, 3))
+    n_lifetime_ecl_ncy = Column(Numeric(22, 3))
+    n_lifetime_ecl_rcy = Column(Numeric(22, 3))
+    n_12m_ecl_ncy = Column(Numeric(22, 3))
+    n_12m_ecl_rcy = Column(Numeric(22, 3))
+    n_lgd_percent = Column(Numeric(15, 11))
+    n_pd_percent = Column(Numeric(15, 4))
+    n_twelve_months_pd = Column(Numeric(15, 11))
+    n_write_off_amount = Column(Numeric(22, 3))
+    n_collateral_amount = Column(Numeric(22, 3))
+
+
+class DimRun(Base):
+    """Run dimension table used to source valid run keys."""
+    __tablename__ = "dim_run"
+
+    id = Column(Integer, primary_key=True, index=True)
+    date = Column(Date, nullable=False, index=True)
+    latest_run_skey = Column(Integer, nullable=False, index=True)

@@ -1,12 +1,13 @@
 import { useSearchParams, Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft } from 'lucide-react'
+import { useQuery, useMutation } from '@tanstack/react-query'
+import { ArrowLeft, Sparkles } from 'lucide-react'
 import {
   getTopECLDrivers,
   getHighRiskSectors,
   getWatchlistExposures,
   getRestructuredBook,
-  getConcentrationRisk
+  getConcentrationRisk,
+  getPortfolioAIAnalysis
 } from '../api/api'
 import { formatPercent } from '../utils/format'
 import './DataManagement.css'
@@ -76,13 +77,20 @@ export default function PortfolioAnalyticsResults() {
   const isError = driversError || sectorsError || watchlistError || concentrationError
   const error = driversErr || sectorsErr || watchlistErr || concentrationErr
 
+  const aiMutation = useMutation({
+    mutationFn: () =>
+      getPortfolioAIAnalysis({
+        current_period_date: params.current_period_date,
+        current_run_key: params.current_run_key
+      })
+  })
+
   return (
     <div
       className="portfolio-analytics-page reports-container"
       style={{
-        height: '100%',
-        maxHeight: '100%',
-        overflow: 'hidden',
+        minHeight: '100%',
+        overflow: 'auto',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative'
@@ -97,6 +105,15 @@ export default function PortfolioAnalyticsResults() {
           </p>
         </div>
         <div className="report-header-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button
+            type="button"
+            className="btn-checklist"
+            onClick={() => aiMutation.mutate()}
+            disabled={!current_period_date || aiMutation.isPending}
+          >
+            <Sparkles size={16} />
+            {aiMutation.isPending ? 'Running AI Analysis...' : 'Run AI Analysis'}
+          </button>
           <Link to="/portfolio-analytics" className="btn-checklist ecl-movement-results-back-btn">
             <ArrowLeft size={16} />
             Back to Portfolio Analytics
@@ -143,6 +160,43 @@ export default function PortfolioAnalyticsResults() {
             <div className="ecl-movement-results-error">Failed to load results: {error?.message}</div>
           ) : (
             <>
+              {/* AI Analysis */}
+              {(aiMutation.data || aiMutation.isError) && (
+                <div className="portfolio-analytics-table-card">
+                  <div className="card-header">
+                    <h2>AI Portfolio Analysis</h2>
+                  </div>
+                  <div style={{ padding: '14px 16px' }}>
+                    {aiMutation.isError ? (
+                      <div style={{ color: '#dc2626', fontSize: '0.85rem' }}>
+                        {aiMutation.error?.response?.data?.detail || aiMutation.error?.message || 'Failed to run AI analysis.'}
+                      </div>
+                    ) : (
+                      <>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 8, display: 'flex', gap: 10, alignItems: 'center' }}>
+                          <span>Model: {aiMutation.data?.model || '-'}</span>
+                          <span className={`status-badge ${aiMutation.data?.model === 'local-heuristic' ? 'status-badge-warning' : 'status-badge-success'}`}>
+                            Source: {aiMutation.data?.model === 'local-heuristic' ? 'Fallback' : 'Claude'}
+                          </span>
+                        </div>
+                        <pre
+                          style={{
+                            whiteSpace: 'pre-wrap',
+                            fontFamily: 'inherit',
+                            margin: 0,
+                            fontSize: '0.85rem',
+                            lineHeight: 1.45,
+                            color: 'var(--text-primary)'
+                          }}
+                        >
+                          {aiMutation.data?.analysis || ''}
+                        </pre>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Top 20 ECL Drivers */}
               <div className="portfolio-analytics-table-card">
             <div className="card-header">

@@ -1,7 +1,7 @@
 import { useSearchParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
-import { getECLReconciliation, getIISAlignment, getWriteOffMovement } from '../api/api'
+import { getECLReconciliation, getIISAlignment, getWriteOffMovement, getECLAnalysisReport } from '../api/api'
 import { formatPercent } from '../utils/format'
 import './DataManagement.css'
 import './GLReconciliation.css'
@@ -59,9 +59,29 @@ export default function GLReconciliationResults() {
     enabled: !!current_period_date
   })
 
-  const isLoading = eclLoading || iisLoading || woLoading
-  const isError = eclError || iisError || woError
-  const error = eclErr || iisErr || woErr
+  const {
+    data: lossAllowanceData,
+    isLoading: laLoading,
+    isError: laError,
+    error: laErr
+  } = useQuery({
+    queryKey: ['loss-allowance-results', params],
+    queryFn: () =>
+      getECLAnalysisReport({
+        fic_mis_date: params.current_period_date,
+        run_key: params.current_run_key,
+        prior_fic_mis_date: params.prior_period_date,
+        prior_run_key: params.prior_run_key
+      }),
+    enabled: !!current_period_date
+  })
+
+  const isLoading = eclLoading || iisLoading || woLoading || laLoading
+  const isError = eclError || iisError || woError || laError
+  const error = eclErr || iisErr || woErr || laErr
+
+  const fmt = (v) =>
+    Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
   return (
     <div className="gl-reconciliation-page reports-container">
@@ -222,6 +242,33 @@ export default function GLReconciliationResults() {
                       <td style={{ textAlign: 'center' }}>{row.status}</td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Loss Allowance Movement (IFRS 7 style) */}
+          <div className="gl-reconciliation-table-card">
+            <div className="card-header">
+              <h2>Loss Allowance Movement</h2>
+            </div>
+            <div className="table-wrap">
+              <table className="ecl-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th style={{ textAlign: 'right' }}>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Opening allowance</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.opening_allowance)}</td></tr>
+                  <tr><td>New assets</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.new_assets)}</td></tr>
+                  <tr><td>Stage transfer up</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.stage_transfer_up)}</td></tr>
+                  <tr><td>Stage transfer down</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.stage_transfer_down)}</td></tr>
+                  <tr><td>Derecognized assets</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.derecognized_assets)}</td></tr>
+                  <tr><td>ECL increases</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.ecl_increases)}</td></tr>
+                  <tr><td>ECL decreases</td><td style={{ textAlign: 'right' }}>{fmt(lossAllowanceData?.loss_allowance?.ecl_decreases)}</td></tr>
+                  <tr><td><strong>Closing allowance</strong></td><td style={{ textAlign: 'right' }}><strong>{fmt(lossAllowanceData?.loss_allowance?.closing_allowance)}</strong></td></tr>
                 </tbody>
               </table>
             </div>
